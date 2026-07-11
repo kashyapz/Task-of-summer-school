@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinPilot - Savings Goals</title>
+<style>
+  :root{
+    --bg: #f3f1ec;
+    --card-bg: #ffffff;
+    --border: #e3e0d8;
+    --ink: #1f2a37;
+    --muted: #6b7280;
+    --blue: #2f6690;
+    --blue-dark: #1c3d52;
+    --track: #e5e2da;
+    --accent-blue: #3b7ea1;
+    --accent-teal: #4f9aad;
+    --accent-gray: #8b93a0;
+    --accent-green: #7a8a7d;
+    --pill-bg: #eef2f5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+  }
+  .phone{
+    width:430px;
+    min-height:100vh;
+    background:var(--bg);
+    padding-bottom:90px;
+    position:relative;
+  }
+
+  /* Header */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 20px;
+    background:var(--bg);
+  }
+  .logo{
+    font-size:22px;
+    font-weight:600;
+  }
+  .logo .fin{color:#1f2a37;}
+  .logo .pilot{color:var(--blue);}
+  .top-icons{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .bell{
+    font-size:18px;
+    color:#333;
+  }
+  .avatar{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#f6c344,#e88a3a);
+    background-size:cover;
+    background-position:center;
+    border:1px solid #ddd;
+  }
+
+  /* Title section */
+  .title-section{
+    padding:8px 20px 20px;
+    font-family: 'Georgia', serif;
+  }
+  h1.page-title{
+    font-size:32px;
+    font-weight:400;
+    margin:0 0 8px;
+    letter-spacing:0.2px;
+  }
+  .subtitle{
+    font-family: Arial, sans-serif;
+    font-size:14px;
+    color:var(--muted);
+    margin:0 0 20px;
+    line-height:1.4;
+  }
+  .total-row{
+    display:flex;
+    justify-content:flex-end;
+    font-family: Arial, sans-serif;
+    margin-bottom:8px;
+  }
+  .total-label-block{
+    text-align:right;
+  }
+  .total-label{
+    font-size:11px;
+    letter-spacing:1px;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:2px;
+  }
+  .total-value{
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .progress-track{
+    width:100%;
+    height:8px;
+    background:var(--track);
+    border-radius:6px;
+    overflow:hidden;
+    margin-top:10px;
+  }
+  .progress-fill{
+    height:100%;
+    width:42.5%;
+    border-radius:6px;
+    background:linear-gradient(90deg,#1c3d52 0%, #3b7ea1 100%);
+  }
+
+  /* Cards container */
+  .goals{
+    padding:0 20px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .card{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px;
+    font-family: Arial, sans-serif;
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:16px;
+  }
+  .icon-box{
+    width:40px;
+    height:40px;
+    border-radius:8px;
+    background:#eef1ee;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+  }
+  .ring{
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    font-weight:700;
+    background:conic-gradient(var(--ring-color) calc(var(--pct) * 1%), #e4e1d9 0);
+    position:relative;
+  }
+  .ring::before{
+    content:"";
+    position:absolute;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:#fff;
+  }
+  .ring span{
+    position:relative;
+    z-index:1;
+  }
+  .goal-name{
+    font-family:'Georgia', serif;
+    font-size:19px;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .goal-amounts{
+    font-size:14px;
+    color:var(--muted);
+    margin:0 0 16px;
+  }
+  .goal-amounts b{
+    color:var(--ink);
+    font-weight:700;
+  }
+  .info-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13px;
+    margin-bottom:14px;
+  }
+  .info-row .label{color:var(--muted);}
+  .info-row .value{color:var(--blue); font-weight:700;}
+
+  .btn-row{
+    display:flex;
+    gap:10px;
+  }
+  .btn-primary{
+    flex:1;
+    background:var(--blue);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:13px;
+    font-size:15px;
+    font-family: Arial, sans-serif;
+    cursor:pointer;
+  }
+  .btn-secondary{
+    flex:1;
+    background:var(--accent-gray);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:13px;
+    font-size:15px;
+    font-family: Arial, sans-serif;
+    cursor:pointer;
+    width:100%;
+  }
+  .btn-menu{
+    width:46px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:#eaf1f6;
+    color:var(--blue);
+    font-size:18px;
+    cursor:pointer;
+  }
+
+  /* Image card - Bali */
+  .card-image{
+    position:relative;
+    border-radius:10px;
+    overflow:hidden;
+    height:300px;
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    color:#fff;
+    font-family: Arial, sans-serif;
+  }
+  .card-image::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.05) 55%, rgba(0,0,0,0) 100%);
+  }
+  .card-image-content{
+    position:relative;
+    padding:20px;
+    z-index:1;
+  }
+  .card-image .ring-wrap{
+    position:absolute;
+    top:20px;
+    right:20px;
+    z-index:2;
+  }
+  .card-image .ring{
+    background:conic-gradient(var(--ring-color) calc(var(--pct)*1%), rgba(255,255,255,0.35) 0);
+  }
+  .card-image .ring::before{
+    background: rgba(20,30,35,0.55);
+    backdrop-filter: blur(2px);
+  }
+  .card-image .ring span{color:#fff;}
+  .bali-title{
+    font-family:'Georgia', serif;
+    font-size:20px;
+    margin:0 0 2px;
+  }
+  .bali-sub{
+    font-size:13px;
+    opacity:0.9;
+    margin:0 0 14px;
+  }
+  .bali-amount{
+    font-size:15px;
+    margin:0 0 14px;
+  }
+  .bali-plan{
+    background:rgba(255,255,255,0.18);
+    backdrop-filter: blur(3px);
+    border-radius:8px;
+    padding:12px 14px;
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+  }
+
+  /* AI suggestion */
+  .ai-suggestion{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#e9f1f6;
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13px;
+    color:var(--blue-dark);
+  }
+
+  /* Create new goal */
+  .create-goal{
+    border:1.5px dashed #c9c6bc;
+    border-radius:10px;
+    padding:40px 20px;
+    text-align:center;
+    font-family:'Georgia', serif;
+    margin:4px 20px 0;
+  }
+  .plus-circle{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    border:1px solid #c9c6bc;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 16px;
+    font-size:20px;
+    color:#555;
+  }
+  .create-goal h3{
+    font-size:19px;
+    font-weight:400;
+    margin:0 0 8px;
+  }
+  .create-goal p{
+    font-family: Arial, sans-serif;
+    font-size:13px;
+    color:var(--muted);
+    margin:0;
+    line-height:1.4;
+  }
+
+  .fab{
+    position:fixed;
+    max-width:430px;
+    margin:0 auto;
+    right:calc(50% - 215px + 24px);
+    bottom:90px;
+    width:52px;
+    height:52px;
+    border-radius:14px;
+    background:#0f2e22;
+    color:#fff;
+    font-size:26px;
+    border:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 6px 16px rgba(0,0,0,0.2);
+    cursor:pointer;
+  }
+
+  /* Bottom nav */
+  .bottom-nav{
+    position:fixed;
+    bottom:0;
+    width:430px;
+    background:#fff;
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:space-around;
+    padding:10px 0 16px;
+    font-family: Arial, sans-serif;
+  }
+  .nav-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .nav-item.active{
+    color:#fff;
+  }
+  .nav-icon{
+    width:22px;
+    height:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+  }
+  .nav-item.active .nav-icon{
+    background:#1c3d52;
+    color:#fff;
+    border-radius:8px;
+    width:44px;
+    height:32px;
+  }
+  .nav-item.active span{color:#1c3d52; font-weight:600;}
+
+  @media (max-width:430px){
+    .phone{width:100%;}
+    .bottom-nav{width:100%;}
+    .fab{right:24px;}
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topbar">
+    <div class="logo"><span class="fin">Fin</span><span class="pilot">Pilot</span></div>
+    <div class="top-icons">
+      <div class="bell">🔔</div>
+      <div class="avatar" style="background-image:url('https://i.pravatar.cc/64?img=12')"></div>
+    </div>
+  </div>
+
+  <div class="title-section">
+    <h1 class="page-title">Savings Goals</h1>
+    <p class="subtitle">You're making steady progress toward your targets.</p>
+    <div class="total-row">
+      <div class="total-label-block">
+        <div class="total-label">Total Saved</div>
+        <div class="total-value">$42,500 / $100,000</div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill"></div></div>
+  </div>
+
+  <div class="goals">
+
+    <!-- Emergency Fund -->
+    <div class="card">
+      <div class="card-top">
+        <div class="icon-box">🛡️</div>
+        <div class="ring" style="--pct:85; --ring-color:#1c3d52;"><span>85%</span></div>
+      </div>
+      <h2 class="goal-name">Emergency Fund</h2>
+      <p class="goal-amounts"><b>$25,500</b> of $30,000</p>
+      <div class="info-row">
+        <span class="label">Est. Oct 2024</span>
+        <span class="value">+$1,200/mo</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary">Add Funds</button>
+        <button class="btn-menu">⋮</button>
+      </div>
+    </div>
+
+    <!-- Bali Summer Trip -->
+    <div class="card-image" style="background-image:url('https://cdn.pixabay.com/photo/2017/11/24/21/49/bali-2975787_1280.jpg');">
+      <div class="ring-wrap">
+        <div class="ring" style="--pct:40; --ring-color:#3b7ea1;"><span>40%</span></div>
+      </div>
+      <div class="card-image-content">
+        <h2 class="bali-title">Bali Summer Trip</h2>
+        <p class="bali-sub">Est: July 2025</p>
+        <p class="bali-amount">$2,000 of $5,000</p>
+        <div class="bali-plan">
+          <span>Monthly Plan</span>
+          <span>+$350/mo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Tesla Model 3 -->
+    <div class="card">
+      <div class="card-top">
+        <div class="icon-box">🚗</div>
+        <div class="ring" style="--pct:15; --ring-color:#4f9aad;"><span>15%</span></div>
+      </div>
+      <h2 class="goal-name">New Tesla Model 3</h2>
+      <p class="goal-amounts"><b>$7,500</b> of $50,000</p>
+      <div class="info-row">
+        <span class="label">Est. Dec 2026</span>
+        <span class="value">+$800/mo</span>
+      </div>
+      <button class="btn-secondary">Set Auto-Save</button>
+    </div>
+
+    <!-- Home Down Payment -->
+    <div class="card">
+      <div class="card-top">
+        <div class="icon-box">🏠</div>
+        <div class="ring" style="--pct:10; --ring-color:#8b93a0;"><span>10%</span></div>
+      </div>
+      <h2 class="goal-name">Home Down Payment</h2>
+      <p class="goal-amounts"><b>$7,500</b> of $75,000</p>
+      <div class="info-row">
+        <span class="label">Est. May 2028</span>
+        <span class="value">+$1,500/mo</span>
+      </div>
+      <div class="ai-suggestion">
+        ✨ AI suggests increasing by $200
+      </div>
+    </div>
+
+  </div>
+
+  <div class="create-goal">
+    <div class="plus-circle">+</div>
+    <h3>Create New Goal</h3>
+    <p>Automate your savings<br>with professional tools.</p>
+  </div>
+
+  <button class="fab">+</button>
+
+  <div class="bottom-nav">
+    <div class="nav-item">
+      <div class="nav-icon">▦</div>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">📑</div>
+      <span>Accounts</span>
+    </div>
+    <div class="nav-item active">
+      <div class="nav-icon">📈</div>
+      <span>Invest</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">🏛️</div>
+      <span>Budget</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">💼</div>
+      <span>Advisor</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
